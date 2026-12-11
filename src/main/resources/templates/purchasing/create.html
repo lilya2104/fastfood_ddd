@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>создать заказ поставщику</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container">
+    <h1>создать заказ поставщику</h1>
+    <div class="message" th:if="${message}" th:text="${message}"></div>
+    <div class="error" th:if="${error}" th:text="${error}"></div>
+
+    <form method="post" action="/purchasing/create">
+        <label for="productId">ID продукта:</label>
+        <input type="text" id="productId" name="productId" required placeholder="00000000-0000-0000-0000-000000000000">
+
+        <label for="quantity">количество:</label>
+        <input type="number" step="0.1" id="quantity" name="quantity" required min="0.1">
+
+        <button type="submit" formaction="/purchasing/create">
+            сохранить как черновик
+        </button>
+        <button type="submit" formaction="/purchasing/createsend">
+            создать и отправить
+        </button>
+    </form>
+    <br>
+    <a href="/purchasing/accept" class="link-btn">перейти к приемке</a>
+    <br>
+    <a href="/purchasing/list">перейти к списку заказов</a>
+</div>
+</body>
+</html>

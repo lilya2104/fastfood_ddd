@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>список заказов поставщику</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container" style="max-width: 800px;">
+    <h1>список заказов поставщику</h1>
+
+    <table>
+        <thead>
+        <tr>
+            <th>ID заказа</th>
+            <th>ID продукта</th>
+            <th>количество</th>
+            <th>статус</th>
+            <th>действие</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="order : ${orders}">
+            <td th:text="${order.orderId}"></td>
+            <td th:text="${order.productId}"></td>
+            <td th:text="${order.quantity}"></td>
+            <td th:text="${order.status}"></td>
+            <td>
+                <form method="post" action="/purchasing/send" th:if="${order.status.name() == 'CREATED'}">
+                    <input type="hidden" name="orderId" th:value="${order.orderId}">
+                    <button type="submit" class="btn-send">отправить</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <a href="/purchasing/create" class="link-btn">создать новый заказ</a>
+    <br>
+    <a href="/purchasing/accept">перейти к приемке</a>
+</div>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>кухонная доска</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container" style="max-width: 800px;">
+    <h1>кухонная доска</h1>
+
+    <div class="message" th:if="${message}" th:text="${message}"></div>
+    <div class="error" th:if="${error}" th:text="${error}"></div>
+
+    <div th:each="order : ${orders}" class="order-card">
+        <div class="order-header">
+            <strong th:if="${order.status.name() == 'DRAFT' || order.status.name() == 'PLACED'}">
+                заказ: <a th:href="@{'/orders/edit/' + ${order.orderId}}" style="color: #333; text-decoration: underline;" th:text="${order.orderId}"></a>
+            </strong>
+
+            <strong th:if="${order.status.name() != 'DRAFT' && order.status.name() != 'PLACED'}">
+                заказ: <span th:text="${order.orderId}"></span>
+            </strong>
+
+            <span class="status-badge" th:classappend="'status-' + ${order.status.name()}" th:text="${order.status}"></span>
+        </div>
+
+        <div class="order-items" style="margin-bottom: 10px;">
+            <div th:each="item : ${order.items}" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; border-bottom: 1px dotted #eee; padding-bottom: 5px;">
+                <span>
+                    - <span th:text="${item.name}"></span>: <span th:text="${item.price}"></span> рублей
+                    <span th:if="${item.prepared}" style="color: #4caf50; font-weight: bold; margin-left: 10px;">готово</span>
+                </span>
+
+                <form method="post" action="/orders/mark-item-prepared" th:if="${order.status.name() == 'COOKING' && !item.prepared}">
+                    <input type="hidden" name="orderId" th:value="${order.orderId}">
+                    <input type="hidden" name="itemId" th:value="${item.itemId}">
+                    <button type="submit" style="padding: 4px 10px; font-size: 12px; background-color: #4caf50; width: auto; margin: 0;">готово</button>
+                </form>
+            </div>
+        </div>
+
+        <div style="font-weight: bold;">
+            итоговая сумма: <span th:text="${order.totalAmount}"></span> рублей
+        </div>
+
+        <div class="order-actions">
+            <form method="post" action="/orders/changestatus" th:if="${order.status.name() == 'PLACED'}">
+                <input type="hidden" name="orderId" th:value="${order.orderId}">
+                <input type="hidden" name="action" value="cook">
+                <button type="submit">начать приготовление</button>
+            </form>
+
+            <form method="post" action="/orders/changestatus" th:if="${order.status.name() == 'COOKING' && order.isAllItemsPrepared()}">
+                <input type="hidden" name="orderId" th:value="${order.orderId}">
+                <input type="hidden" name="action" value="ready">
+                <button type="submit" style="background-color: #2196f3;">заказ готов</button>
+            </form>
+
+            <form method="post" action="/orders/changestatus" th:if="${order.status.name() == 'READY'}">
+                <input type="hidden" name="orderId" th:value="${order.orderId}">
+                <input type="hidden" name="action" value="complete">
+                <button type="submit" style="background-color: #4caf50;">выдать заказ</button>
+            </form>
+        </div>
+    </div>
+
+    <a href="/orders/new">вернуться на терминал кассира</a>
+</div>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>приемка товара</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container">
+    <h1>приемка товара</h1>
+
+    <div class="message" th:if="${message}" th:text="${message}"></div>
+    <div class="error" th:if="${error}" th:text="${error}"></div>
+
+    <form method="post" action="/inventory/receive">
+        <label for="productId">ID продукта:</label>
+        <input type="text" id="productId" name="productId" required placeholder="00000000-0000-0000-0000-000000000000">
+
+        <label for="expiryDate">срок годности:</label>
+        <input type="date" id="expiryDate" name="expiryDate" required>
+
+        <label for="quantity">количество:</label>
+        <input type="number" step="0.1" id="quantity" name="quantity" required min="0.1">
+
+        <button type="submit">принять</button>
+    </form>
+</div>
+</body>
+</html>

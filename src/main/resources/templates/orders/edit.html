@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>оформление заказа</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container">
+    <h1>заказ</h1>
+
+    <div class="message" th:if="${message}" th:text="${message}"></div>
+    <div class="error" th:if="${error}" th:text="${error}"></div>
+
+    <h3 style="text-align: center; color: #444;">id: <span th:text="${order.orderId}"></span></h3>
+
+    <div style="border: 1px solid #ddd; padding: 15px; border-radius: 6px; margin-bottom: 20px; background-color: #fafafa;">
+        <h4 style="margin-top: 0;">состав заказа:</h4>
+        <ul>
+            <li th:each="item : ${order.items}" style="margin-bottom: 5px;">
+                <span th:text="${item.name}"></span> - <span th:text="${item.price}"></span> рублей
+            </li>
+            <li th:if="${order.items.isEmpty()}" style="color: #888; font-style: italic;">пока пусто</li>
+        </ul>
+        <hr style="border: 0; border-top: 1px solid #ddd;">
+        <p style="font-weight: bold; font-size: 18px; margin-bottom: 0;">
+            итого: <span th:text="${order.totalAmount}"></span> рублей
+        </p>
+    </div>
+
+    <div th:if="${order.status.name() == 'DRAFT'}" style="border: 1px solid #ddd; padding: 15px; border-radius: 6px; margin-bottom: 20px;">
+        <h4 style="margin-top: 0;">добавить блюдо:</h4>
+        <form method="post" action="/orders/additem">
+            <input type="hidden" name="orderId" th:value="${order.orderId}">
+
+            <label>название блюда:</label>
+            <input type="text" name="name" required placeholder="пицца">
+
+            <label>цена:</label>
+            <input type="number" step="1" name="price" required placeholder="150">
+
+            <button type="submit">добавить в заказ</button>
+        </form>
+    </div>
+
+    <div style="display: flex; gap: 10px; width: 100%;">
+        <form method="post" action="/orders/changestatus" th:if="${order.status.name() == 'DRAFT'}"
+              style="flex: 1; margin: 0;">
+            <input type="hidden" name="orderId" th:value="${order.orderId}">
+            <input type="hidden" name="action" value="place">
+            <input type="hidden" name="redirectTo" value="edit">
+            <button type="submit" style="background-color: #333;">передать заказ на кухню</button>
+        </form>
+
+        <form method="post" action="/orders/changestatus"
+              th:if="${order.status.name() == 'DRAFT' || order.status.name() == 'PLACED'}"
+              style="flex: 1; margin: 0;">
+            <input type="hidden" name="orderId" th:value="${order.orderId}">
+            <input type="hidden" name="action" value="cancel">
+            <input type="hidden" name="redirectTo" value="edit">
+            <button type="submit" class="btn-cancel" style="background-color: #d32f2f;">отменить заказ</button>
+        </form>
+    </div>
+
+    <br>
+    <form method="post" action="/orders/create">
+        <button type="submit" class="link-btn">начать новый заказ</button>
+    </form>
+    <br>
+    <a href="/orders/board">перейти на кухонную доску</a>
+</div>
+</body>
+</html>

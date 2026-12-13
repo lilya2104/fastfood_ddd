@@ -8,9 +8,9 @@ public class ProductsAcceptedEvent {
     private final UUID supplyOrderId;
     private final UUID productId;
     private final LocalDate expiryDate;
-    private final double quantity;
+    private final int quantity;
 
-    public ProductsAcceptedEvent(UUID supplyOrderId, UUID productId, LocalDate expiryDate, double quantity) {
+    public ProductsAcceptedEvent(UUID supplyOrderId, UUID productId, LocalDate expiryDate, int quantity) {
         this.supplyOrderId = supplyOrderId;
         this.productId = productId;
         this.expiryDate = expiryDate;
@@ -26,7 +26,7 @@ public class ProductsAcceptedEvent {
     public LocalDate getExpiryDate() {
         return expiryDate;
     }
-    public double getQuantity() {
+    public int getQuantity() {
         return quantity;
     }
 }

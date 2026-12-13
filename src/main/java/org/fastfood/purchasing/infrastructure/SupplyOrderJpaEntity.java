@@ -10,7 +10,7 @@ public class SupplyOrderJpaEntity {
     @Id
     private UUID orderId;
     private UUID productId;
-    private double quantity;
+    private int quantity;
     private String status;
 
     public SupplyOrderJpaEntity() {}
@@ -27,10 +27,10 @@ public class SupplyOrderJpaEntity {
     public void setProductId(UUID productId) {
         this.productId = productId;
     }
-    public double getQuantity() {
+    public int getQuantity() {
         return quantity;
     }
-    public void setQuantity(double quantity) {
+    public void setQuantity(int quantity) {
         this.quantity = quantity;
     }
     public String getStatus() {

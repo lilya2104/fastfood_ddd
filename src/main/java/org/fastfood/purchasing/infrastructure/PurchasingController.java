@@ -33,7 +33,7 @@ public class PurchasingController {
     @PostMapping("/purchasing/create")
     public String createSupplyOrder(
             @RequestParam UUID productId,
-            @RequestParam double quantity,
+            @RequestParam int quantity,
             Model model) {
         UUID orderId = UUID.randomUUID();
         SupplyOrder supplyOrder = new SupplyOrder(orderId, productId, quantity);
@@ -46,7 +46,7 @@ public class PurchasingController {
     @PostMapping("/purchasing/createsend")
     public String createSendSupplyOrder(
             @RequestParam UUID productId,
-            @RequestParam double quantity,
+            @RequestParam int quantity,
             Model model
     ) {
         UUID orderId = UUID.randomUUID();
@@ -81,7 +81,10 @@ public class PurchasingController {
     }
 
     @PostMapping("/purchasing/accept")
-    public String acceptProduct(@RequestParam UUID orderId, @RequestParam LocalDate expiryDate, Model model) {
+    public String acceptProduct(
+            @RequestParam UUID orderId,
+            @RequestParam LocalDate expiryDate,
+            Model model) {
         try {
             acceptProductsUseCase.execute(orderId, expiryDate);
             model.addAttribute("message", "товар успешно принят, проверьте на складе");

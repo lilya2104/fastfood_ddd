@@ -7,19 +7,19 @@ import java.util.UUID;
 public class SupplyOrder {
     private final UUID orderId;
     private UUID productId;
-    private double quantity;
+    private int quantity;
     private OrderStatus status;
 
     private ProductsAcceptedEvent pendingEvent;
     // событие которое нужно опубликовать
 
-    public SupplyOrder(UUID orderId, UUID productId, double quantity) {
+    public SupplyOrder(UUID orderId, UUID productId, int quantity) {
         this.orderId = orderId;
         this.productId = productId;
         this.quantity = quantity;
         this.status = OrderStatus.CREATED;
     }
-    public SupplyOrder(UUID orderId, UUID productId, double quantity, OrderStatus status) {
+    public SupplyOrder(UUID orderId, UUID productId, int quantity, OrderStatus status) {
         this.orderId = orderId;
         this.productId = productId;
         this.quantity = quantity;
@@ -48,7 +48,7 @@ public class SupplyOrder {
     public UUID getProductId() {
         return productId;
     }
-    public double getQuantity() {
+    public int getQuantity() {
         return quantity;
     }
     public OrderStatus getStatus() {

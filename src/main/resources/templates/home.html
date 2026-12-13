@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>FastFood Network</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        h2 { text-align: center; }
+    </style>
+</head>
+<body>
+<div class="container" style="max-width: 1000px;">
+    <h1>FastFood Network</h1>
+
+    <div class="dashboard-grid">
+        <div class="card">
+            <h2>закупки</h2>
+            <a href="/purchasing/list">перейди к отделу закупок</a>
+            <a href="/purchasing/supplier">перейти к поставщику</a>
+        </div>
+
+        <div class="card">
+            <h2>склад</h2>
+            <a href="/inventory/tools">инструменты склада</a>
+        </div>
+
+        <div class="card">
+            <h2>заказы посетителей</h2>
+            <a href="/orders/new">терминал кассира</a>
+            <a href="/orders/board">кухонная доска</a>
+        </div>
+
+        <div class="card">
+            <h2>аналитика</h2>
+            <a href="/analytics/report">открыть отчет по всем заказам</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

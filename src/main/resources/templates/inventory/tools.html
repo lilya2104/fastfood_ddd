@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>инструменты склада</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container" style="max-width: 1000px;">
+    <a href="/">на главную</a>
+
+    <h1>инструменты склада</h1>
+
+    <div class="message" th:if="${message}" th:text="${message}"></div>
+    <div class="error" th:if="${error}" th:text="${error}"></div>
+
+    <h2>все продукты на складе</h2>
+    <table>
+        <thead>
+        <tr><th>ID продукта</th><th>доступный запас</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="item : ${allItems}">
+            <td th:text="${item.productId}"></td>
+            <td th:text="${item.getAvailableStock(T(java.time.LocalDate).now())}"></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <br>
+
+    <h2>провести инвентаризацию</h2>
+    <form method="post" action="/inventory/inventory">
+        <label for="productId">ID продукта:</label>
+        <input type="text" id="productId" name="productId" required placeholder="00000000-0000-0000-0000-000000000000">
+
+        <label for="actualQuantity">фактическое количество:</label>
+        <input type="number" step="0.1" id="actualQuantity" name="actualQuantity" required min="0">
+
+        <button type="submit">провести инвентаризацию</button>
+    </form>
+
+    <br>
+
+    <h2>списание просрочки</h2>
+    <table th:if="${!expiredBatches.isEmpty()}">
+        <thead>
+        <tr><th>ID продукта</th><th>ID партии</th><th>срок годности</th><th>количество</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="batch : ${expiredBatches}">
+            <td th:text="${batch.productId}"></td>
+            <td th:text="${batch.batchId}"></td>
+            <td th:text="${batch.expiryDate}"></td>
+            <td th:text="${batch.quantity}"></td>
+        </tr>
+        </tbody>
+    </table>
+    <p th:if="${expiredBatches.isEmpty()}">просроченных партий нет</p>
+    <form method="post" action="/inventory/writeoff">
+        <button type="submit">списать просрочку</button>
+    </form>
+
+    <br>
+
+    <h2>критический запас</h2>
+    <p>запас критический, если на складе менее 3 единиц продукта</p>
+    <table th:if="${!criticalItems.isEmpty()}">
+        <thead>
+        <tr><th>ID продукта</th><th>доступный запас</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="item : ${criticalItems}">
+            <td th:text="${item.productId}"></td>
+            <td th:text="${item.getAvailableStock(T(java.time.LocalDate).now())}"></td>
+        </tr>
+        </tbody>
+    </table>
+    <p th:if="${criticalItems.isEmpty()}">все запасы в норме</p>
+    <br>
+    <a href="/purchasing/create" class="link-btn">создать заказ поставщику</a>
+</div>
+</body>
+</html>

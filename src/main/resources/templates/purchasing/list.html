@@ -2,41 +2,79 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>список заказов поставщику</title>
+    <title>заказы отдела закупок</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
-<div class="container" style="max-width: 800px;">
-    <h1>список заказов поставщику</h1>
+<div class="container" style="max-width: 1000px;">
+    <a href="/">на главную</a>
 
-    <table>
-        <thead>
-        <tr>
-            <th>ID заказа</th>
-            <th>ID продукта</th>
-            <th>количество</th>
-            <th>статус</th>
-            <th>действие</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr th:each="order : ${orders}">
-            <td th:text="${order.orderId}"></td>
-            <td th:text="${order.productId}"></td>
-            <td th:text="${order.quantity}"></td>
-            <td th:text="${order.status}"></td>
-            <td>
-                <form method="post" action="/purchasing/send" th:if="${order.status.name() == 'CREATED'}">
-                    <input type="hidden" name="orderId" th:value="${order.orderId}">
-                    <button type="submit" class="btn-send">отправить</button>
-                </form>
-            </td>
-        </tr>
-        </tbody>
-    </table>
+    <h1>заказы отдела закупок</h1>
+
+    <div class="message" th:if="${message}" th:text="${message}"></div>
+    <div class="error" th:if="${error}" th:text="${error}"></div>
+
+    <div th:with="drafts=${orders.?[status.name() == 'CREATED']},
+                  active=${orders.?[status.name() != 'CREATED']}">
+
+        <h2>черновики</h2>
+        <table th:if="${!drafts.isEmpty()}">
+            <thead>
+            <tr><th>ID</th><th>продукт</th><th>количество</th><th>статус</th><th>действие</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="order : ${drafts}">
+                <td th:text="${order.orderId}"></td>
+                <td th:text="${order.productId}"></td>
+                <td th:text="${order.quantity}"></td>
+                <td th:text="${order.status}"></td>
+                <td>
+                    <form method="post" action="/purchasing/action" style="display:inline;">
+                        <input type="hidden" name="orderId" th:value="${order.orderId}">
+                        <input type="hidden" name="redirectTo" value="/purchasing/list">
+                        <button name="action" value="send" class="btn-send">отправить</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <p th:if="${drafts.isEmpty()}">нет черновиков</p>
+
+        <h2>заказы в работе</h2>
+        <table th:if="${!active.isEmpty()}">
+            <thead>
+            <tr><th>ID</th><th>продукт</th><th>количество</th><th>статус</th><th>действие</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="order : ${active}">
+                <td th:text="${order.orderId}"></td>
+                <td th:text="${order.productId}"></td>
+                <td th:text="${order.quantity}"></td>
+                <td th:text="${order.status}"></td>
+                <td>
+                    <form th:if="${order.status.name() == 'ARRIVED'}" method="post" action="/purchasing/action" style="display:inline;">
+                        <input type="hidden" name="orderId" th:value="${order.orderId}">
+                        <input type="hidden" name="redirectTo" value="/purchasing/list">
+                        <button name="action" value="check" class="btn-send">проверить</button>
+                    </form>
+
+                    <div th:if="${order.status.name() == 'CHECKED'}" style="display:inline-block;">
+                        <a th:href="@{/purchasing/accept(orderId=${order.orderId})}">приемка</a>
+                    </div>
+
+                    <span th:if="${order.status.name() != 'ARRIVED' && order.status.name() != 'CHECKED'}"></span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <p th:if="${active.isEmpty()}">нет заказов в работе</p>
+
+    </div>
+
+    <br>
     <a href="/purchasing/create" class="link-btn">создать новый заказ</a>
     <br>
-    <a href="/purchasing/accept">перейти к приемке</a>
+    <a href="/purchasing/supplier">перейти к поставщику</a>
 </div>
 </body>
 </html>

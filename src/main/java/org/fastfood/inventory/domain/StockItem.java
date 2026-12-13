@@ -49,11 +49,40 @@ public class StockItem {
         }
     }
 
+    // списание просроченных партий
+    public void writeOffExpired(LocalDate today) {
+        batches.stream()
+                .filter(b -> b.isExpired(today))
+                .forEach(b -> b.consume(b.getQuantity()));
+    }
+
+    // инвентаризация
+    public void takeInventory(double actualQuantity, LocalDate today) {
+        if (actualQuantity < 0) {
+            throw new IllegalArgumentException("фактическое количество не может быть отрицательным");
+        }
+        double current = getAvailableStock(today);
+
+        if (actualQuantity > current) {
+            receiveBatch(today.plusDays(30), actualQuantity - current);
+        } else if (actualQuantity < current) {
+            consumeStock(current - actualQuantity, today);
+        }
+    }
+
+    // проверка на критический запас
+    public boolean isCritical(LocalDate today) {
+        return getAvailableStock(today) < 3.0;
+    }
+
     public double getAvailableStock(LocalDate today) {
         return batches.stream()
                 .filter(b -> !b.isExpired(today))
                 .mapToDouble(StockBatch::getQuantity)
                 .sum();
+    }
+    public double getTotalQuantity() {
+        return batches.stream().mapToDouble(StockBatch::getQuantity).sum();
     }
 
     public void addBatchFromDb(StockBatch batch) {

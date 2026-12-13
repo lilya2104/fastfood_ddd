@@ -1,7 +1,7 @@
 package org.fastfood.purchasing.application;
 
 import jakarta.transaction.Transactional;
-import org.fastfood.purchasing.domain.ProductsAcceptedEvent;
+import org.fastfood.shared.ProductsAcceptedEvent;
 import org.fastfood.purchasing.domain.SupplyOrder;
 import org.fastfood.purchasing.domain.SupplyOrderRepository;
 import org.springframework.context.ApplicationEventPublisher;

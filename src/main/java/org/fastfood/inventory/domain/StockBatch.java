@@ -10,7 +10,7 @@ public class StockBatch {
     private double quantity;
 
     public StockBatch(UUID batchId, LocalDate expiryDate, double quantity) {
-        if (quantity <= 0) {
+        if (quantity < 0) {
             throw new IllegalArgumentException("количество партии должно быть положительным!");
         }
         this.batchId = batchId;

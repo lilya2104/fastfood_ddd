@@ -3,7 +3,7 @@ package org.fastfood.analytics.application;
 import jakarta.transaction.Transactional;
 import org.fastfood.analytics.infrastructure.OutboxEventJpaEntity;
 import org.fastfood.analytics.infrastructure.OutboxEventJpaRepository;
-import org.fastfood.orders.domain.CustomerOrderCompletedEvent;
+import org.fastfood.shared.CustomerOrderCompletedEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 

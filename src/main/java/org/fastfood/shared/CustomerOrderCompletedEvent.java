@@ -1,4 +1,4 @@
-package org.fastfood.orders.domain;
+package org.fastfood.shared;
 
 import java.time.LocalDateTime;
 import java.util.UUID;

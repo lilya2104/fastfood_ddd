@@ -6,6 +6,7 @@ import org.fastfood.inventory.domain.StockItemRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 // сценарий использования: приемка товара на склад
@@ -26,5 +27,9 @@ public class ReceiveStockUseCase {
         stockItem.receiveBatch(expiryDate, quantity);
         // сохранение обновленного агрегата через порт (адаптер сохранит в постгресе)
         stockItemRepository.save(stockItem);
+    }
+
+    public List<StockItem> getAllItems() {
+        return stockItemRepository.findAll();
     }
 }

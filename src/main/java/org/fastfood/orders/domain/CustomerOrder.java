@@ -1,9 +1,6 @@
 package org.fastfood.orders.domain;
 
-import org.fastfood.inventory.domain.StockBatch;
-
 import java.util.ArrayList;
-import java.util.List;
 import java.util.UUID;
 
 // заказ посетителя. агрегат
@@ -29,7 +26,14 @@ public class CustomerOrder {
         }
         items.add(new OrderItem(UUID.randomUUID(), name, price));
     }
-    //
+    // удалить блюдо из заказа
+    public void removeItem(UUID itemId) {
+        if (status != OrderStatus.DRAFT) {
+            throw new IllegalStateException("нельзя изменить заказ, который уже готовится!");
+        }
+        items.removeIf(i -> i.getItemId().equals(itemId));
+    }
+    // передать на кухню
     public void placeOrder() {
         if (status != OrderStatus.DRAFT || items.isEmpty()) {
             throw new IllegalStateException("нельзя отправить на кухню пустой заказ!");

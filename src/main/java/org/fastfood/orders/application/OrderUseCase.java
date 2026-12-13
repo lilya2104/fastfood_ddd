@@ -2,7 +2,7 @@ package org.fastfood.orders.application;
 
 import jakarta.transaction.Transactional;
 import org.fastfood.orders.domain.CustomerOrder;
-import org.fastfood.orders.domain.CustomerOrderCompletedEvent;
+import org.fastfood.shared.CustomerOrderCompletedEvent;
 import org.fastfood.orders.domain.CustomerOrderRepository;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -34,6 +34,15 @@ public class OrderUseCase {
         CustomerOrder order = customerOrderRepository.findById(orderId)
                 .orElseThrow(() -> new IllegalStateException("заказ не найден!"));
         order.addItem(name, price);
+        customerOrderRepository.save(order);
+    }
+
+    // удалить из заказа блюдо
+    @Transactional
+    public void removeItem(UUID orderId, UUID itemId) {
+        CustomerOrder order = customerOrderRepository.findById(orderId)
+                .orElseThrow(() -> new IllegalStateException("заказ не найден!"));
+        order.removeItem(itemId);
         customerOrderRepository.save(order);
     }
 

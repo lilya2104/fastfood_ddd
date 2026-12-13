@@ -30,6 +30,13 @@ public class StockItemRepositoryAdapter implements StockItemRepository {
         jpaRepository.save(jpaEntity);
     }
 
+    @Override
+    public List<StockItem> findAll() {
+        return jpaRepository.findAll().stream()
+                .map(this::toDomain)
+                .collect(Collectors.toList());
+    }
+
     // маппер
     private StockItem toDomain(StockItemJpaEntity jpa) {
         StockItem domain = new StockItem(jpa.getProductId());

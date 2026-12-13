@@ -12,17 +12,18 @@
     <div class="error" th:if="${error}" th:text="${error}"></div>
 
     <form method="post" action="/purchasing/accept">
-        <label for="orderId">ID заказа:</label>
-        <input type="text" id="orderId" name="orderId" required placeholder="Вставьте ID заказа">
-
+        <input type="hidden" name="orderId" th:value="${param.orderId}">
         <label for="expiryDate">срок годности на упаковке:</label>
         <input type="date" id="expiryDate" name="expiryDate" required>
-
         <button type="submit">принять продукты</button>
     </form>
-    <a href="/purchasing/create" class="link-btn">создать новый заказ</a>
+    <form method="post" action="/purchasing/action">
+        <input type="hidden" name="orderId" th:value="${param.orderId}">
+        <input type="hidden" name="redirectTo" value="/purchasing/list">
+        <button type="submit" name="action" value="rejectProducts" style="background-color: #d32f2f;">отказать</button>
+    </form>
     <br>
-    <a href="/purchasing/list">перейти к списку заказов</a>
+    <a href="/purchasing/list">назад к списку заказов</a>
 </div>
 </body>
 </html>

@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 // обрабатывает http-запросы и вызывает сценарии использования. входной адаптер
 @Controller
@@ -66,13 +67,40 @@ public class PurchasingController {
         return "purchasing/list";
     }
 
-    @PostMapping("/purchasing/send")
-    public String sendOrder(@RequestParam UUID orderId) {
+    @GetMapping("/purchasing/supplier")
+    public String supplierList(Model model) {
+        List<SupplyOrder> allOrders = supplyOrderRepository.findAll();
+        List<SupplyOrder> filtered = allOrders.stream()
+                .filter(o -> o.getStatus() != SupplyOrder.OrderStatus.CREATED)
+                .collect(Collectors.toList());
+        model.addAttribute("orders", filtered);
+        return "purchasing/supplier";
+    }
+
+    @PostMapping("/purchasing/action")
+    public String handleAction(@RequestParam UUID orderId,
+                               @RequestParam String action,
+                               @RequestParam String redirectTo,
+                               Model model) {
         SupplyOrder order = supplyOrderRepository.findById(orderId)
-                .orElseThrow(() -> new IllegalArgumentException("заказ не найден"));
-        order.sendToSupplier();
-        supplyOrderRepository.save(order);
-        return "redirect:/purchasing/list";
+                .orElseThrow(() -> new IllegalArgumentException("заказ не найден!"));
+        try {
+            switch (action) {
+                case "send" -> order.sendToSupplier();
+                case "confirm" -> order.confirmBySupplier();
+                case "reject" -> order.rejectBySupplier();
+                case "dispatch" -> order.dispatch();
+                case "arrive" -> order.arrive();
+                case "check" -> order.checkProducts();
+                case "rejectProducts" -> order.rejectProducts();
+                default -> throw new IllegalArgumentException("неизвестное действие");
+            }
+            supplyOrderRepository.save(order);
+            model.addAttribute("message", "статус изменен на: " + order.getStatus());
+        } catch (Exception e) {
+            model.addAttribute("error", e.getMessage());
+        }
+        return "redirect:" + redirectTo;
     }
 
     @GetMapping("/purchasing/accept")

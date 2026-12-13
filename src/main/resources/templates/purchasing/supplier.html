@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>заказы поставщику</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container" style="max-width: 1000px;">
+    <a href="/">на главную</a>
+
+    <h1>заказы поставщику</h1>
+
+    <div class="message" th:if="${message}" th:text="${message}"></div>
+    <div class="error" th:if="${error}" th:text="${error}"></div>
+
+    <table>
+        <thead>
+        <tr><th>ID</th><th>продукт</th><th>количество</th><th>статус</th><th>действие</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="order : ${orders}">
+            <td th:text="${order.orderId}"></td>
+            <td th:text="${order.productId}"></td>
+            <td th:text="${order.quantity}"></td>
+            <td th:text="${order.status}"></td>
+            <td>
+                <form th:if="${order.status.name() == 'SEND'}" method="post" action="/purchasing/action" style="display:inline;">
+                    <input type="hidden" name="orderId" th:value="${order.orderId}">
+                    <input type="hidden" name="redirectTo" value="/purchasing/supplier">
+                    <button name="action" value="confirm" class="btn-send">подтвердить</button>
+                    <button name="action" value="reject" class="btn-send" style="background:#d32f2f;">отказать</button>
+                </form>
+
+                <form th:if="${order.status.name() == 'CONFIRMED'}" method="post" action="/purchasing/action" style="display:inline;">
+                    <input type="hidden" name="orderId" th:value="${order.orderId}">
+                    <input type="hidden" name="redirectTo" value="/purchasing/supplier">
+                    <button name="action" value="dispatch" class="btn-send">отгрузить</button>
+                </form>
+
+                <form th:if="${order.status.name() == 'DISPATCHED'}" method="post" action="/purchasing/action" style="display:inline;">
+                    <input type="hidden" name="orderId" th:value="${order.orderId}">
+                    <input type="hidden" name="redirectTo" value="/purchasing/supplier">
+                    <button name="action" value="arrive" class="btn-send">прибыл</button>
+                </form>
+
+                <span th:if="${order.status.name() != 'SEND' && order.status.name() != 'CONFIRMED' && order.status.name() != 'DISPATCHED' && order.status.name() != 'ARRIVED'}"></span>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <br>
+    <a href="/purchasing/list">назад к отделу закупок</a>
+</div>
+</body>
+</html>

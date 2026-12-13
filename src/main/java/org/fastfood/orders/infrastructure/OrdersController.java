@@ -61,10 +61,23 @@ public class OrdersController {
         return "redirect:/orders/edit/" + orderId;
     }
 
+    @PostMapping("/orders/removeitem")
+    public String removeItem(
+            @RequestParam UUID orderId,
+            @RequestParam UUID itemId,
+            Model model) {
+        try {
+            orderUseCase.removeItem(orderId, itemId);
+            model.addAttribute("message", "позиция удалена");
+        } catch (Exception e) {
+            model.addAttribute("error", e.getMessage());
+        }
+        return "redirect:/orders/edit/" + orderId;
+    }
+
     @GetMapping("/orders/board")
     public String showBoard(Model model) {
-        List<CustomerOrder> orders = customerOrderRepository.findAll().stream()
-                .filter(o -> o.getStatus() != CustomerOrder.OrderStatus.DRAFT).toList();
+        List<CustomerOrder> orders = customerOrderRepository.findAll();
         model.addAttribute("orders", orders);
         return "orders/board";
     }

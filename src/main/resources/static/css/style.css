@@ -17,7 +17,6 @@ body {
     max-width: 500px;
 }
 
-
 .container[style*="max-width: 800px"] {
     max-width: 800px !important;
 }
@@ -72,7 +71,6 @@ button {
 button:hover {
     background-color: #333333;
 }
-
 
 .message {
     color: #155724;
@@ -193,6 +191,7 @@ a:hover {
 .status-READY { background-color: #4caf50; }
 .status-GIVEN { background-color: #4caf50; }
 .status-CANCELLED { background-color: #f44336; }
+
 .order-actions { display: flex; gap: 10px; margin-top: 15px; }
 .order-actions form { margin: 0; }
 
@@ -201,4 +200,68 @@ a:hover {
     padding: 8px 15px;
     font-size: 14px;
     margin: 0;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 30px;
+}
+
+.card {
+    background-color: #f9f9f9;
+    border: 1px solid #e0e0e0;
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+}
+
+.card h2 {
+    color: #444;
+    margin-top: 0;
+}
+
+.card p {
+    color: #666;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+.card a {
+    display: inline-block;
+    padding: 10px 20px;
+    background-color: #555;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    font-weight: 600;
+    transition: background-color 0.3s;
+    width: auto;
+    text-align: center;
+}
+
+.card a:hover {
+    background-color: #333;
+    text-decoration: none;
+}
+
+.card .sub-links a {
+    display: inline;
+    background-color: transparent;
+    color: #555;
+    padding: 0 5px;
+    font-weight: normal;
+    text-decoration: underline;
+}
+
+.card .sub-links a:hover {
+    color: #000;
+    background-color: transparent;
 }

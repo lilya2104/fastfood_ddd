@@ -3,7 +3,6 @@ package org.fastfood.orders.infrastructure;
 import org.fastfood.orders.domain.CustomerOrder;
 import org.fastfood.orders.domain.CustomerOrderRepository;
 import org.fastfood.orders.domain.OrderItem;
-import org.fastfood.purchasing.domain.SupplyOrder;
 import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.Optional;

@@ -19,6 +19,11 @@
         <ul>
             <li th:each="item : ${order.items}" style="margin-bottom: 5px;">
                 <span th:text="${item.name}"></span> - <span th:text="${item.price}"></span> рублей
+                <form method="post" action="/orders/removeitem" style="margin: 0;" th:if="${order.status.name() == 'DRAFT'}">
+                    <input type="hidden" name="orderId" th:value="${order.orderId}">
+                    <input type="hidden" name="itemId" th:value="${item.itemId}">
+                    <button type="submit" style="padding: 2px 8px; font-size: 12px; background-color: #d32f2f; width: auto;">удалить</button>
+                </form>
             </li>
             <li th:if="${order.items.isEmpty()}" style="color: #888; font-style: italic;">пока пусто</li>
         </ul>

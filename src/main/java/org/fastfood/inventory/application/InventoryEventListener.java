@@ -1,6 +1,6 @@
 package org.fastfood.inventory.application;
 
-import org.fastfood.purchasing.domain.ProductsAcceptedEvent;
+import org.fastfood.shared.ProductsAcceptedEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 

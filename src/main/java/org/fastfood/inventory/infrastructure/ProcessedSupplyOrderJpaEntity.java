@@ -7,6 +7,7 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 // таблица для обработанных заявок (принятых поставок)
+// нужен для предотвращения приемок поставок, которые ранее уже были приняты (идемпотентности)
 @Entity
 @Table(name = "processed_supply_orders")
 public class ProcessedSupplyOrderJpaEntity {

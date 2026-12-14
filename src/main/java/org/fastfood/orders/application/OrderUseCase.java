@@ -91,7 +91,7 @@ public class OrderUseCase {
         // сохраняем новое состояние агрегата
         customerOrderRepository.save(order);
 
-        // outbox в этой же транзакции, чтоб если что-то упадет откатится и заказ и outbox
+        // outbox в этой же транзакции, чтоб если что-то упадет, откатится и заказ и outbox
         OutboxEventJpaEntity outbox = new OutboxEventJpaEntity(
                 order.getOrderId(),
                 LocalDateTime.now(),

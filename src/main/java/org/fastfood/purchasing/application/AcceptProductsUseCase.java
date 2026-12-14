@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.util.UUID;
 
-// сценарий использования: приемка товара ( для отдела закупки)
+// сценарий использования: приемка товара (для отдела закупки)
 @Service
 public class AcceptProductsUseCase {
     private final SupplyOrderRepository supplyOrderRepository;
@@ -26,7 +26,7 @@ public class AcceptProductsUseCase {
     @Transactional
     public void execute(UUID orderId, LocalDate expiryDate) {
         if (expiryDate.isBefore(LocalDate.now())) {
-            throw new IllegalArgumentException("стекший строк годности поставки! сделайте отказ");
+            throw new IllegalArgumentException("истекший срок годности поставки! сделайте отказ");
         }
         SupplyOrder order = supplyOrderRepository.findById(orderId)
                 .orElseThrow(() -> new IllegalArgumentException("заказ не найден!"));

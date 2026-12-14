@@ -6,6 +6,7 @@ import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+// таблица хранящая данные о критическом запасе, для создания событий уведомления отдел закупок
 @Entity
 @Table(name = "critical_stock_events")
 public class CriticalStockEventJpaEntity {

@@ -1,13 +1,10 @@
 package org.fastfood.inventory.infrastructure;
 
-import org.fastfood.inventory.application.GetCriticalStockUseCase;
-import org.fastfood.inventory.application.TakeInventoryUseCase;
-import org.fastfood.inventory.application.WriteOffExpiredUseCase;
+import org.fastfood.inventory.application.*;
 import org.fastfood.inventory.domain.StockBatch;
 import org.fastfood.inventory.domain.StockItem;
 import org.springframework.boot.Banner;
 import org.springframework.ui.Model;
-import org.fastfood.inventory.application.ReceiveStockUseCase;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -27,16 +24,16 @@ public class InventoryController {
     private final ReceiveStockUseCase receiveStockUseCase;
     private final WriteOffExpiredUseCase writeOffExpiredUseCase;
     private final TakeInventoryUseCase takeInventoryUseCase;
-    private final GetCriticalStockUseCase getCriticalStockUseCase;
+    private final CriticalStockEventJpaRepository criticalStockEventJpaRepository;
 
     public InventoryController(ReceiveStockUseCase receiveStockUseCase,
                                WriteOffExpiredUseCase writeOffExpiredUseCase,
                                TakeInventoryUseCase takeInventoryUseCase,
-                               GetCriticalStockUseCase getCriticalStockUseCase) {
+                               CriticalStockEventJpaRepository criticalStockEventJpaRepository) {
         this.receiveStockUseCase = receiveStockUseCase;
         this.writeOffExpiredUseCase = writeOffExpiredUseCase;
         this.takeInventoryUseCase = takeInventoryUseCase;
-        this.getCriticalStockUseCase = getCriticalStockUseCase;
+        this.criticalStockEventJpaRepository = criticalStockEventJpaRepository;
     }
 
     @GetMapping("/inventory/tools")
@@ -44,7 +41,6 @@ public class InventoryController {
         List<StockItem> allItems = receiveStockUseCase.getAllItems().stream()
                 .filter(item -> item.getAvailableStock(LocalDate.now()) > 0)
                 .toList();
-        List<StockItem> criticalItems = getCriticalStockUseCase.execute();
         List<Map<String, Object>> expired = new ArrayList<>();
         for (StockItem item : allItems) {
             for (StockBatch batch : item.getBatches()) {
@@ -60,17 +56,17 @@ public class InventoryController {
         }
         model.addAttribute("expiredBatches", expired);
         model.addAttribute("allItems", allItems);
-        model.addAttribute("criticalItems", criticalItems);
+        model.addAttribute("criticalEvents", criticalStockEventJpaRepository.findByResolvedFalse());
         return "inventory/tools";
     }
 
     @PostMapping("/inventory/writeoff")
-    public String writeOffExpired(Model model) {
+    public String writeOffExpired(RedirectAttributes redirectAttributes) {
         try {
             String message = writeOffExpiredUseCase.execute();
-            model.addAttribute("message", message);
+            redirectAttributes.addFlashAttribute("message", message);
         } catch (Exception e) {
-            model.addAttribute("error", e.getMessage());
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
         }
         return "redirect:/inventory/tools";
     }
@@ -79,12 +75,13 @@ public class InventoryController {
     public String takeInventory(
             @RequestParam UUID productId,
             @RequestParam double actualQuantity,
-            Model model) {
+            @RequestParam double expectedCurrent,
+            RedirectAttributes redirectAttributes) {
         try {
-            takeInventoryUseCase.execute(productId, actualQuantity);
-            model.addAttribute("message", "инвентаризация проведена");
+            takeInventoryUseCase.execute(productId, actualQuantity, expectedCurrent);
+            redirectAttributes.addFlashAttribute("message", "инвентаризация проведена");
         } catch (Exception e) {
-            model.addAttribute("error", e.getMessage());
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
         }
         return "redirect:/inventory/tools";
     }

@@ -57,11 +57,19 @@ public class StockItem {
     }
 
     // инвентаризация
-    public void takeInventory(double actualQuantity, LocalDate today) {
+    public void takeInventory(double actualQuantity, double expectedCurrent, LocalDate today) {
         if (actualQuantity < 0) {
-            throw new IllegalArgumentException("фактическое количество не может быть отрицательным");
+            throw new IllegalArgumentException("фактическое количество не может быть отрицательным!");
         }
+        if (expectedCurrent < 0) {
+            throw new IllegalArgumentException("ожидаемое количество не может быть отрицательным!");
+        }
+
         double current = getAvailableStock(today);
+        if (Math.abs(current - expectedCurrent) > 0) {
+            throw new IllegalStateException("запас продукта изменился. " +
+                    "во время последнего подсчета было " + expectedCurrent + "единиц, а сейчас на складе " + current + " единиц");
+        }
 
         if (actualQuantity > current) {
             receiveBatch(today.plusDays(30), actualQuantity - current);
@@ -75,6 +83,7 @@ public class StockItem {
         return getAvailableStock(today) < 3.0;
     }
 
+    // сколько непросроченных партий
     public double getAvailableStock(LocalDate today) {
         return batches.stream()
                 .filter(b -> !b.isExpired(today))

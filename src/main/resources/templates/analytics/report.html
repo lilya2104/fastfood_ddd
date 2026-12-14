@@ -11,6 +11,27 @@
 
     <h1>отчёт по выданным заказам</h1>
 
+    <div class="error" th:if="${error}" th:text="${error}"></div>
+
+    <form method="get" action="/analytics/report" style="margin-bottom: 20px;">
+        <label for="from">с:</label>
+        <input type="date" id="from" name="from" th:value="${from}">
+
+        <label for="to">по:</label>
+        <input type="date" id="to" name="to" th:value="${to}">
+
+        <button type="submit">показать</button>
+    </form>
+
+    <div style="border: 1px solid #ddd; padding: 15px; border-radius: 6px; margin-bottom: 20px; background-color: #fafafa;">
+        <p style="margin: 0; font-size: 18px;">
+            количество выданных заказов: <strong th:text="${count}"></strong>
+        </p>
+        <p style="margin: 5px 0 0 0; font-size: 18px;">
+            общая сумма: <strong th:text="${total}"></strong>
+        </p>
+    </div>
+
     <table>
         <thead>
         <tr>

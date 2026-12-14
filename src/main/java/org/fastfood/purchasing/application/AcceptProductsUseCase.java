@@ -25,6 +25,9 @@ public class AcceptProductsUseCase {
     // отдел закупик фиксирует факт принятия поставки складом
     @Transactional
     public void execute(UUID orderId, LocalDate expiryDate) {
+        if (expiryDate.isBefore(LocalDate.now())) {
+            throw new IllegalArgumentException("стекший строк годности поставки! сделайте отказ");
+        }
         SupplyOrder order = supplyOrderRepository.findById(orderId)
                 .orElseThrow(() -> new IllegalArgumentException("заказ не найден!"));
         // проверка бизнес-логики
@@ -33,10 +36,7 @@ public class AcceptProductsUseCase {
 
         // создание события со сроком годности и его публикация для inventory
         ProductsAcceptedEvent event = new ProductsAcceptedEvent(
-                order.getOrderId(),
-                order.getProductId(),
-                expiryDate,
-                order.getQuantity()
+                order.getOrderId(), order.getProductId(), expiryDate, order.getQuantity()
         );
         eventPublisher.publishEvent(event); // публикация события о том что поставка принята для inventory
     }

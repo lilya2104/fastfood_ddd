@@ -13,7 +13,8 @@
 
     <form method="post" action="/purchasing/create">
         <label for="productId">ID продукта:</label>
-        <input type="text" id="productId" name="productId" required placeholder="00000000-0000-0000-0000-000000000000">
+        <input type="text" id="productId" name="productId" required
+               th:value="${productId}" placeholder="00000000-0000-0000-0000-000000000000">
 
         <label for="quantity">количество:</label>
         <input type="number" step="1" id="quantity" name="quantity" required min="1">

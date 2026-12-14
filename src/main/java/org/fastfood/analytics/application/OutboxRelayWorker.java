@@ -2,8 +2,8 @@ package org.fastfood.analytics.application;
 
 import jakarta.transaction.Transactional;
 import org.fastfood.analytics.infrastructure.ClickHouseHttpAdapter;
-import org.fastfood.analytics.infrastructure.OutboxEventJpaEntity;
-import org.fastfood.analytics.infrastructure.OutboxEventJpaRepository;
+import org.fastfood.shared.outbox.OutboxEventJpaEntity;
+import org.fastfood.shared.outbox.OutboxEventJpaRepository;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import java.util.List;
@@ -27,14 +27,17 @@ public class OutboxRelayWorker {
         for (OutboxEventJpaEntity event : events) {
             try {
                 clickHouseAdapter.insertCompletedOrder(
-                        event.getOrderId(), event.getCompletedAt(), event.getTotalAmount());
-
+                        event.getId(), event.getOrderId(), event.getCompletedAt(), event.getTotalAmount());
                 event.setProcessed(true);
+                event.setLastError(null);
                 outboxRepository.save(event);
 
                 System.out.println("cобытие " + event.getOrderId() + " перенесено в ClickHouse");
             } catch (Exception e) {
-                System.err.println("ошибка отправки в ClickHouse: " + e.getMessage());
+                event.setAttempts(event.getAttempts()+1);
+                event.setLastError(e.getMessage());
+                outboxRepository.save(event);
+                System.err.println("попытка отправки в ClickHouse №" + event.getAttempts() + ": " + e.getMessage());
             }
         }
     }

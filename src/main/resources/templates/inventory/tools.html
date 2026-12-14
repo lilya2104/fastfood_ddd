@@ -34,6 +34,9 @@
         <label for="productId">ID продукта:</label>
         <input type="text" id="productId" name="productId" required placeholder="00000000-0000-0000-0000-000000000000">
 
+        <label for="expectedCurrent">количество на момент подсчёта:</label>
+        <input type="number" step="0.1" id="expectedCurrent" name="expectedCurrent" required min="0">
+
         <label for="actualQuantity">фактическое количество:</label>
         <input type="number" step="0.1" id="actualQuantity" name="actualQuantity" required min="0">
 
@@ -64,21 +67,22 @@
     <br>
 
     <h2>критический запас</h2>
-    <p>запас критический, если на складе менее 3 единиц продукта</p>
-    <table th:if="${!criticalItems.isEmpty()}">
+    <table th:if="${!criticalEvents.isEmpty()}">
         <thead>
-        <tr><th>ID продукта</th><th>доступный запас</th></tr>
+        <tr><th>ID продукта</th><th>остаток на момент события</th><th>когда</th><th>действие</th></tr>
         </thead>
         <tbody>
-        <tr th:each="item : ${criticalItems}">
-            <td th:text="${item.productId}"></td>
-            <td th:text="${item.getAvailableStock(T(java.time.LocalDate).now())}"></td>
+        <tr th:each="event : ${criticalEvents}">
+            <td th:text="${event.productId}"></td>
+            <td th:text="${event.availableStock}"></td>
+            <td th:text="${#temporals.format(event.occurredAt, 'yyyy-MM-dd HH:mm:ss')}"></td>
+            <td>
+                <a th:href="@{/purchasing/create(productId=${event.productId})}" class="link-btn">создать заказ поставщику</a>
+            </td>
         </tr>
         </tbody>
     </table>
-    <p th:if="${criticalItems.isEmpty()}">все запасы в норме</p>
-    <br>
-    <a href="/purchasing/create" class="link-btn">создать заказ поставщику</a>
+    <p th:if="${criticalEvents.isEmpty()}">нет активных событий критического запаса</p>
 </div>
 </body>
 </html>

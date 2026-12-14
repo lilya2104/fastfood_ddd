@@ -1,10 +1,10 @@
 package org.fastfood.orders.application;
 
 import jakarta.transaction.Transactional;
+import org.fastfood.shared.outbox.OutboxEventJpaEntity;
+import org.fastfood.shared.outbox.OutboxEventJpaRepository;
 import org.fastfood.orders.domain.CustomerOrder;
-import org.fastfood.shared.CustomerOrderCompletedEvent;
 import org.fastfood.orders.domain.CustomerOrderRepository;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -15,11 +15,11 @@ import java.util.UUID;
 public class OrderUseCase {
     private final CustomerOrderRepository customerOrderRepository;
     // порт, а не адаптер, потому что application знает только про домен, но не знает про инфрастуктуру
-    private final ApplicationEventPublisher eventPublisher;
+    private final OutboxEventJpaRepository outboxRepository;
 
-    public OrderUseCase(CustomerOrderRepository customerOrderRepository, ApplicationEventPublisher eventPublisher) {
+    public OrderUseCase(CustomerOrderRepository customerOrderRepository, OutboxEventJpaRepository outboxRepository) {
         this.customerOrderRepository = customerOrderRepository;
-        this.eventPublisher = eventPublisher;
+        this.outboxRepository = outboxRepository;
     }
 
     // создать заказ на кассе
@@ -82,20 +82,22 @@ public class OrderUseCase {
         customerOrderRepository.save(order);
     }
 
-    // заказ приготовлен, нужно зафиксировать собвытие для официанта
+    // заказ приготовлен, нужно зафиксировать событие для официанта
     @Transactional
     public void completeOrder(UUID orderId) {
         CustomerOrder order = customerOrderRepository.findById(orderId)
                 .orElseThrow(() -> new IllegalStateException("заказ не найден!"));
         order.completeOrder();
+        // сохраняем новое состояние агрегата
         customerOrderRepository.save(order);
 
-        CustomerOrderCompletedEvent event = new CustomerOrderCompletedEvent(
+        // outbox в этой же транзакции, чтоб если что-то упадет откатится и заказ и outbox
+        OutboxEventJpaEntity outbox = new OutboxEventJpaEntity(
                 order.getOrderId(),
                 LocalDateTime.now(),
                 order.getTotalAmount()
         );
-        eventPublisher.publishEvent(event); // публикация события о том что заказ готов для кликхауса
+        outboxRepository.save(outbox);
     }
 
     @Transactional

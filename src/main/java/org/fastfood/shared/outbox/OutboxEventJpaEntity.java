@@ -1,12 +1,13 @@
-package org.fastfood.analytics.infrastructure;
+package org.fastfood.shared.outbox;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-// таблица в постгресе для кликхауса. листенер сохраняет в таблицу событие CustomerOrderCompletedEvent
+// таблица в постгресе для кликхауса.выолняет транзакции OrderUseCase.completeOrder
 @Entity
 @Table(name = "outbox_event")
 public class OutboxEventJpaEntity {
@@ -16,6 +17,9 @@ public class OutboxEventJpaEntity {
     private LocalDateTime completedAt;
     private double totalAmount;
     private boolean processed;
+    private int attempts;
+    @Column(length = 2000)
+    private String lastError;
 
     public OutboxEventJpaEntity() {
     }
@@ -25,6 +29,7 @@ public class OutboxEventJpaEntity {
         this.completedAt = completedAt;
         this.totalAmount = totalAmount;
         this.processed = false;
+        this.attempts = 0;
     }
 
     public UUID getId() {
@@ -56,5 +61,17 @@ public class OutboxEventJpaEntity {
     }
     public void setProcessed(boolean processed) {
         this.processed = processed;
+    }
+    public int getAttempts() {
+        return attempts;
+    }
+    public void setAttempts(int attempts) {
+        this.attempts = attempts;
+    }
+    public String getLastError() {
+        return lastError;
+    }
+    public void setLastError(String lastError) {
+        this.lastError = lastError;
     }
 }

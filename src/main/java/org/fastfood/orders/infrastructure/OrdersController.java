@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
 import java.util.UUID;
@@ -51,12 +52,12 @@ public class OrdersController {
             @RequestParam UUID orderId,
             @RequestParam String name,
             @RequestParam double price,
-            Model model) {
+            RedirectAttributes redirectAttributes) {
         try {
             orderUseCase.addItem(orderId, name, price);
-            model.addAttribute("message", "блюдо добавлено в заказ");
+            redirectAttributes.addFlashAttribute("message", "блюдо добавлено в заказ");
         } catch (Exception e) {
-            model.addAttribute("error", e.getMessage());
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
         }
         return "redirect:/orders/edit/" + orderId;
     }
@@ -65,12 +66,12 @@ public class OrdersController {
     public String removeItem(
             @RequestParam UUID orderId,
             @RequestParam UUID itemId,
-            Model model) {
+            RedirectAttributes redirectAttributes) {
         try {
             orderUseCase.removeItem(orderId, itemId);
-            model.addAttribute("message", "позиция удалена");
+            redirectAttributes.addFlashAttribute("message", "позиция удалена");
         } catch (Exception e) {
-            model.addAttribute("error", e.getMessage());
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
         }
         return "redirect:/orders/edit/" + orderId;
     }
@@ -85,7 +86,7 @@ public class OrdersController {
     @PostMapping("/orders/changestatus")
     public String changeStatus(@RequestParam UUID orderId,
                                @RequestParam String action,
-                               Model model) {
+                               RedirectAttributes redirectAttributes) {
         try {
             switch (action) {
                 case "place" -> {
@@ -97,20 +98,23 @@ public class OrdersController {
                 case "complete" -> orderUseCase.completeOrder(orderId);
                 case "cancel" -> orderUseCase.cancelOrder(orderId);
             }
-            model.addAttribute("message", "статус изменен для заказа " + orderId);
+            redirectAttributes.addFlashAttribute("message", "статус изменен для заказа " + orderId);
         } catch (Exception e) {
-            model.addAttribute("error", e.getMessage());
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
         }
         return "redirect:/orders/board";
     }
 
-    @PostMapping("/orders/mark-item-prepared")
-    public String markItemPrepared(@RequestParam UUID orderId, @RequestParam UUID itemId, Model model) {
+    @PostMapping("/orders/markitemprepared")
+    public String markItemPrepared(
+            @RequestParam UUID orderId,
+            @RequestParam UUID itemId,
+            RedirectAttributes redirectAttributes) {
         try {
             orderUseCase.markItemPrepared(orderId, itemId);
-            model.addAttribute("message", "блюдо готово!");
+            redirectAttributes.addFlashAttribute("message", "блюдо готово!");
         } catch (Exception e) {
-            model.addAttribute("error", e.getMessage());
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
         }
         return "redirect:/orders/board";
     }

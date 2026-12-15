@@ -88,14 +88,10 @@ public class OrderUseCase {
         CustomerOrder order = customerOrderRepository.findById(orderId)
                 .orElseThrow(() -> new IllegalStateException("заказ не найден!"));
         order.completeOrder();
-        // сохраняем новое состояние агрегата
         customerOrderRepository.save(order);
 
-        // outbox в этой же транзакции, чтоб если что-то упадет, откатится и заказ и outbox
         OutboxEventJpaEntity outbox = new OutboxEventJpaEntity(
-                order.getOrderId(),
-                LocalDateTime.now(),
-                order.getTotalAmount()
+                order.getOrderId(), LocalDateTime.now(), order.getTotalAmount()
         );
         outboxRepository.save(outbox);
     }

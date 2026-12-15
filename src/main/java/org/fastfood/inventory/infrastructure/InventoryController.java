@@ -38,11 +38,14 @@ public class InventoryController {
 
     @GetMapping("/inventory/tools")
     public String showTools(Model model) {
-        List<StockItem> allItems = receiveStockUseCase.getAllItems().stream()
+        List<StockItem> allItemsRaw = receiveStockUseCase.getAllItems();
+
+        List<StockItem> allItems = allItemsRaw.stream()
                 .filter(item -> item.getAvailableStock(LocalDate.now()) > 0)
                 .toList();
+
         List<Map<String, Object>> expired = new ArrayList<>();
-        for (StockItem item : allItems) {
+        for (StockItem item : allItemsRaw) {
             for (StockBatch batch : item.getBatches()) {
                 if (batch.isExpired(LocalDate.now()) && batch.getQuantity() > 0) {
                     expired.add(Map.of(
@@ -54,6 +57,7 @@ public class InventoryController {
                 }
             }
         }
+
         model.addAttribute("expiredBatches", expired);
         model.addAttribute("allItems", allItems);
         model.addAttribute("criticalEvents", criticalStockEventJpaRepository.findByResolvedFalse());

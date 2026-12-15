@@ -59,7 +59,7 @@
                     </form>
 
                     <div th:if="${order.status.name() == 'CHECKED'}" style="display:inline-block;">
-                        <a th:href="@{/purchasing/accept(orderId=${order.orderId})}">приемка</a>
+                        <a th:href="@{/purchasing/accept(orderId=${order.orderId})}">принять</a>
                     </div>
 
                     <span th:if="${order.status.name() != 'ARRIVED' && order.status.name() != 'CHECKED'}"></span>

@@ -107,6 +107,11 @@ public class CustomerOrder {
     }
 
     public enum OrderStatus {
-        DRAFT, PLACED, COOKING, READY, COMPLETED, CANCELLED
+        DRAFT, // черновик заказа
+        PLACED, // заказ передан на кухню
+        COOKING, // заказ готовится
+        READY, // заказ готов
+        COMPLETED, // заказ выдан гостю
+        CANCELLED // отменен
     }
 }

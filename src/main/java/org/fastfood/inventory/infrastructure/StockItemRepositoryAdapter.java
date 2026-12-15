@@ -13,23 +13,19 @@ import java.util.stream.Collectors;
 @Component
 public class StockItemRepositoryAdapter implements StockItemRepository {
     private final StockItemJpaRepository jpaRepository;
-
     public StockItemRepositoryAdapter(StockItemJpaRepository jpaRepository) {
         this.jpaRepository = jpaRepository;
     }
-
     @Override
     public Optional<StockItem> findById(UUID productId) {
         return jpaRepository.findById(productId)
                 .map(this::toDomain);
     }
-
     @Override
     public void save(StockItem stockItem) {
         StockItemJpaEntity jpaEntity = toJpa(stockItem);
         jpaRepository.save(jpaEntity);
     }
-
     @Override
     public List<StockItem> findAll() {
         return jpaRepository.findAll().stream()

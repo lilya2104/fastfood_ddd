@@ -41,7 +41,7 @@
                 <form th:if="${order.status.name() == 'DISPATCHED'}" method="post" action="/purchasing/action" style="display:inline;">
                     <input type="hidden" name="orderId" th:value="${order.orderId}">
                     <input type="hidden" name="redirectTo" value="/purchasing/supplier">
-                    <button name="action" value="arrive" class="btn-send">прибыл</button>
+                    <button name="action" value="arrive" class="btn-send">отметить прибытие</button>
                 </form>
 
                 <span th:if="${order.status.name() != 'SEND' && order.status.name() != 'CONFIRMED' && order.status.name() != 'DISPATCHED' && order.status.name() != 'ARRIVED'}"></span>

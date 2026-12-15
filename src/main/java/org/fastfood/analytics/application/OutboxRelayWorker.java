@@ -31,7 +31,6 @@ public class OutboxRelayWorker {
                 event.setProcessed(true);
                 event.setLastError(null);
                 outboxRepository.save(event);
-
                 System.out.println("cобытие " + event.getOrderId() + " перенесено в ClickHouse");
             } catch (Exception e) {
                 event.setAttempts(event.getAttempts()+1);

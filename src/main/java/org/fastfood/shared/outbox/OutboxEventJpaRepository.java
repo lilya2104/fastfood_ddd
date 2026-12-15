@@ -20,3 +20,5 @@ public interface OutboxEventJpaRepository extends JpaRepository<OutboxEventJpaEn
 
 // UPDATE outbox_event SET processed = false WHERE order_id = '';
 // SELECT * FROM completed_orders_stats FINAL;
+
+// TRUNCATE TABLE completed_orders_stats;

@@ -15,7 +15,6 @@ public class InventoryEventListener {
     // подписываемся на событие
     @EventListener
     public void handleProductsAccepted(ProductsAcceptedEvent event) {
-        System.out.println("получено событие: для продукта " + event.getProductId());
         // после получения события осуществляется приемка поставки складом (в запасы добавляется продукт или поставка)
         receiveStockUseCase.execute(
                 event.getSupplyOrderId(), event.getProductId(), event.getExpiryDate(), event.getQuantity());

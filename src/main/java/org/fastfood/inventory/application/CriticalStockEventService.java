@@ -15,11 +15,12 @@ public class CriticalStockEventService {
         this.criticalStockEventJpaRepository = criticalStockEventJpaRepository;
     }
 
-    public void updateCriticalStockState(UUID productId, boolean wasCritical, boolean nowCritical, double availableStock) {
+    public void updateCriticalStockState(UUID productId, boolean wasCritical,
+                                         boolean nowCritical, double availableStock) {
         if (!wasCritical && nowCritical) {
             // если критический запас - создается событие
-            criticalStockEventJpaRepository.save(
-                    new CriticalStockEventJpaEntity(productId, availableStock, LocalDateTime.now()));
+            criticalStockEventJpaRepository.save(new CriticalStockEventJpaEntity(
+                    productId, availableStock, LocalDateTime.now()));
         } else if (wasCritical && !nowCritical) {
             // если запас больше не критический - закрытие событий
             criticalStockEventJpaRepository.findByResolvedFalse().stream()

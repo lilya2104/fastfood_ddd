@@ -32,7 +32,7 @@
                     <span th:if="${item.prepared}" style="color: #4caf50; font-weight: bold; margin-left: 10px;">готово</span>
                 </span>
 
-                <form method="post" action="/orders/mark-item-prepared" th:if="${order.status.name() == 'COOKING' && !item.prepared}">
+                <form method="post" action="/orders/markitemprepared" th:if="${order.status.name() == 'COOKING' && !item.prepared}">
                     <input type="hidden" name="orderId" th:value="${order.orderId}">
                     <input type="hidden" name="itemId" th:value="${item.itemId}">
                     <button type="submit" style="padding: 4px 10px; font-size: 12px; background-color: #4caf50; width: auto; margin: 0;">готово</button>
